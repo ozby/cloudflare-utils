@@ -5,7 +5,7 @@ Worker-native Cloudflare helpers for contact forms, Cloudflare Email Sending, Tu
 ## Install
 
 ```sh
-pnpm add @ozby/cloudflare
+bun add @ozby/cloudflare
 ```
 
 Add to `.npmrc`:

@@ -7,7 +7,8 @@ on:
     paths:
       - ".changeset/**"
       - "package.json"
-      - "pnpm-lock.yaml"
+      - "bun.lock"
+      - "bunfig.toml"
       - "packages/**/package.json"
       - "packages/**/CHANGELOG.md"
       - "packages/**/README.md"
@@ -26,7 +27,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: pnpm/action-setup@v6
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
 
       - uses: actions/setup-node@v6
         with:
@@ -35,13 +38,13 @@ jobs:
           scope: "@ozby"
 
       - name: Install
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Create Version Packages PR or publish
         uses: changesets/action@v1
         with:
-          version: pnpm run version
-          publish: pnpm run release:publish
+          version: bun run version
+          publish: bun run release:publish
           commit: Version Packages
           title: Version Packages
         env:

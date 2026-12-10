@@ -3,15 +3,21 @@
   "private": true,
   "description": "Cloudflare packages for Wrangler config sync, Worker deploys, and Worker-native forms",
   "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "trustedDependencies": [
+    "esbuild"
+  ],
   "scripts": {
-    "build": "pnpm --filter './packages/*' --if-present run build",
-    "typecheck": "pnpm --filter './packages/*' --if-present run typecheck && tsc --noEmit",
+    "build": "bun run --filter './packages/*' build",
+    "typecheck": "bun run --filter './packages/*' typecheck && bunx tsc --noEmit",
     "test": "vitest run",
     "changeset": "changeset",
     "changeset:status": "changeset status",
     "version": "changeset version",
-    "release:check": "pnpm run typecheck && pnpm run test && pnpm run build && pnpm --filter @ozby/wrangler-sync exec npm pack --dry-run && pnpm --filter @ozby/cloudflare exec npm pack --dry-run",
-    "release:publish": "pnpm run release:check && changeset publish"
+    "release:check": "bun run typecheck && bun run test && bun run build && (cd packages/wrangler-sync && bun pm pack --dry-run) && (cd packages/cloudflare && bun pm pack --dry-run)",
+    "release:publish": "bun run release:check && bunx changeset publish"
   },
   "devDependencies": {
     "@changesets/cli": "^2.31.0",
@@ -24,5 +30,5 @@
   "engines": {
     "node": ">=20"
   },
-  "packageManager": "pnpm@11.5.0"
+  "packageManager": "bun@1.4.4"
 }

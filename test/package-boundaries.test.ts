@@ -11,10 +11,17 @@ function json(path: string): Record<string, unknown> {
 describe("package boundaries", () => {
   it("uses a private cloudflare workspace root with packages/* workspaces", () => {
     const pkg = json("package.json");
-    const workspace = readFileSync(join(root, "pnpm-workspace.yaml"), "utf8");
 
-    expect(pkg).toMatchObject({ name: "cloudflare", private: true });
-    expect(workspace).toContain("packages/*");
+    expect(pkg).toMatchObject({
+      name: "cloudflare",
+      private: true,
+      workspaces: ["packages/*"],
+      trustedDependencies: ["esbuild"],
+      packageManager: "bun@1.4.4",
+    });
+    expect(existsSync(join(root, "pnpm-workspace.yaml"))).toBe(false);
+    expect(existsSync(join(root, "pnpm-lock.yaml"))).toBe(false);
+    expect(existsSync(join(root, "bun.lock"))).toBe(true);
   });
 
   it("keeps wrangler-sync as its own package without contact/deploy exports", () => {

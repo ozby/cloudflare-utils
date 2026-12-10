@@ -18,18 +18,18 @@ Add to `.npmrc`:
 Then install only the package you need:
 
 ```sh
-pnpm add @ozby/cloudflare
-pnpm add @ozby/wrangler-sync
+bun add @ozby/cloudflare
+bun add @ozby/wrangler-sync
 ```
 
 ## Development
 
 ```sh
-pnpm install
-pnpm run typecheck
-pnpm run test
-pnpm run build
-pnpm run release:check
+bun install
+bun run typecheck
+bun run test
+bun run build
+bun run release:check
 ```
 
 Releases are managed by Changesets from the workspace root.
