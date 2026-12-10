@@ -189,10 +189,10 @@ describe("buildPreviewCleanupPlan", () => {
   });
 
   it("preserves the explicit production env-name mapping", () => {
-    expect(buildPreviewCleanupPlan("prd", "pnpm run cleanup:preview")).toEqual({
+    expect(buildPreviewCleanupPlan("prd", "bun run cleanup:preview")).toEqual({
       wranglerEnvName: "production",
       deleteCommand: "wrangler delete --env production",
-      repoCleanupHook: "pnpm run cleanup:preview",
+      repoCleanupHook: "bun run cleanup:preview",
     });
   });
 });

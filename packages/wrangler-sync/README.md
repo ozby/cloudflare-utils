@@ -7,7 +7,7 @@ When you provision Cloudflare Workers infrastructure with Pulumi — Hyperdrive,
 ## Install
 
 ```sh
-pnpm add @ozby/wrangler-sync
+bun add @ozby/wrangler-sync
 ```
 
 Add to `.npmrc`:
