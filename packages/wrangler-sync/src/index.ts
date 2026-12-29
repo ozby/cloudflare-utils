@@ -23,11 +23,7 @@ export {
   upsertEnvCustomDomainRoute,
   wranglerEnvName,
 } from "./patch-toml.js";
-export {
-  syncJsoncBindings,
-  upsertEnvJsoncCustomDomainRoute,
-  upsertEnvDurableObjectBinding,
-};
+export { syncJsoncBindings, upsertEnvJsoncCustomDomainRoute, upsertEnvDurableObjectBinding };
 export type {
   JsoncBindingPatch,
   JsoncCustomDomainRoute,
@@ -87,17 +83,13 @@ export function syncWranglerBindings(options: SyncOptions): SyncResult {
     for (const entry of options.verify) {
       const value = outputs[entry.pulumiOutput];
       if (value === undefined) {
-        throw new Error(
-          `Pulumi output "${entry.pulumiOutput}" not found for verify check`,
-        );
+        throw new Error(`Pulumi output "${entry.pulumiOutput}" not found for verify check`);
       }
       const expected = entry.pattern.replace("{value}", value);
       const found = current.includes(expected);
       verified.push({ pulumiOutput: entry.pulumiOutput, pattern: entry.pattern, found });
       if (!found) {
-        throw new Error(
-          `Verification failed: "${expected}" not found in wrangler.toml after sync`,
-        );
+        throw new Error(`Verification failed: "${expected}" not found in wrangler.toml after sync`);
       }
     }
   }

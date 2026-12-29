@@ -2,6 +2,15 @@
   "name": "@ozby/cloudflare",
   "version": "0.1.0",
   "description": "Worker-native Cloudflare helpers for contact forms, Email Sending, Turnstile, and deploy plans",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ozby/wrangler-sync.git",
+    "directory": "packages/cloudflare"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -18,10 +27,11 @@
       "default": "./dist/deploy.js"
     }
   },
-  "files": [
-    "dist",
-    "README.md"
-  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://npm.pkg.github.com",
+    "tag": "latest"
+  },
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",
@@ -30,15 +40,5 @@
   },
   "engines": {
     "node": ">=20"
-  },
-  "publishConfig": {
-    "registry": "https://npm.pkg.github.com",
-    "access": "public",
-    "tag": "latest"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/ozby/wrangler-sync.git",
-    "directory": "packages/cloudflare"
   }
 }

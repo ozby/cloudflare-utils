@@ -53,7 +53,11 @@ export type ContactValidationResult =
 
 export type TurnstileVerifyResult =
   | { readonly ok: true }
-  | { readonly ok: false; readonly error: "captcha_failed"; readonly turnstileCodes: readonly string[] };
+  | {
+      readonly ok: false;
+      readonly error: "captcha_failed";
+      readonly turnstileCodes: readonly string[];
+    };
 
 export type ContactFormHandlerOptions = {
   readonly fetcher?: typeof fetch;
@@ -68,18 +72,29 @@ function collapseInlineWhitespace(value: string): string {
   return value.replace(/[\t\f\v ]+/gu, " ");
 }
 
-export function sanitizeContactValue(value: FormDataEntryValue | null, field?: ContactFieldConfig): string {
+export function sanitizeContactValue(
+  value: FormDataEntryValue | null,
+  field?: ContactFieldConfig,
+): string {
   if (typeof value !== "string") return "";
   const withoutControls = value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/gu, "");
-  const normalized = field?.type === "textarea"
-    ? withoutControls.replace(/\r\n?/gu, "\n").split("\n").map((line) => collapseInlineWhitespace(line).trim()).join("\n")
-    : collapseInlineWhitespace(withoutControls.replace(/[\r\n]+/gu, " "));
+  const normalized =
+    field?.type === "textarea"
+      ? withoutControls
+          .replace(/\r\n?/gu, "\n")
+          .split("\n")
+          .map((line) => collapseInlineWhitespace(line).trim())
+          .join("\n")
+      : collapseInlineWhitespace(withoutControls.replace(/[\r\n]+/gu, " "));
   const trimmed = normalized.trim();
   const capped = trimmed.slice(0, field?.maxLength ?? DEFAULT_MAX_LENGTH);
   return field?.type === "email" ? capped.toLowerCase() : capped;
 }
 
-export function validateContactForm(config: ContactFormConfig, data: FormData): ContactValidationResult {
+export function validateContactForm(
+  config: ContactFormConfig,
+  data: FormData,
+): ContactValidationResult {
   const invalid: string[] = [];
   const values: Record<string, string> = {};
 
@@ -87,7 +102,8 @@ export function validateContactForm(config: ContactFormConfig, data: FormData): 
     const value = sanitizeContactValue(data.get(field.name), field);
     values[field.name] = value;
     if (field.required === true && value.length === 0) invalid.push(field.name);
-    if (field.type === "email" && value.length > 0 && !EMAIL_PATTERN.test(value)) invalid.push(field.name);
+    if (field.type === "email" && value.length > 0 && !EMAIL_PATTERN.test(value))
+      invalid.push(field.name);
   }
 
   const customerEmail = values[config.customerEmailField] ?? "";
@@ -95,7 +111,9 @@ export function validateContactForm(config: ContactFormConfig, data: FormData): 
     if (!invalid.includes(config.customerEmailField)) invalid.push(config.customerEmailField);
   }
 
-  return invalid.length > 0 ? { ok: false, error: "invalid_fields", fields: invalid } : { ok: true, values };
+  return invalid.length > 0
+    ? { ok: false, error: "invalid_fields", fields: invalid }
+    : { ok: true, values };
 }
 
 function escapeHtml(value: string): string {
@@ -111,10 +129,16 @@ function fieldText(config: ContactFormConfig, values: Record<string, string>): s
   return config.fields.map((field) => `${field.label}: ${values[field.name] ?? ""}`).join("\n");
 }
 
-export function buildInternalContactEmail(config: ContactFormConfig, values: Record<string, string>): EmailMessageBuilder {
+export function buildInternalContactEmail(
+  config: ContactFormConfig,
+  values: Record<string, string>,
+): EmailMessageBuilder {
   const intro = config.internalIntro ?? `New contact form submission from ${config.siteName}.`;
   const rows = config.fields
-    .map((field) => `<tr><th align="left" valign="top">${escapeHtml(field.label)}</th><td>${escapeHtml(values[field.name] ?? "").replace(/\n/gu, "<br>")}</td></tr>`)
+    .map(
+      (field) =>
+        `<tr><th align="left" valign="top">${escapeHtml(field.label)}</th><td>${escapeHtml(values[field.name] ?? "").replace(/\n/gu, "<br>")}</td></tr>`,
+    )
     .join("");
 
   return {
@@ -127,15 +151,20 @@ export function buildInternalContactEmail(config: ContactFormConfig, values: Rec
   };
 }
 
-export function buildContactConfirmationEmail(config: ContactFormConfig, values: Record<string, string>): EmailMessageBuilder {
+export function buildContactConfirmationEmail(
+  config: ContactFormConfig,
+  values: Record<string, string>,
+): EmailMessageBuilder {
   const customerName = config.customerNameField ? values[config.customerNameField] : "";
   const greeting = customerName ? `Hi ${customerName},` : "Hello,";
-  const text = config.confirmationText?.(values) ?? [
-    greeting,
-    "",
-    `We received your message to ${config.siteName}.`,
-    "We will review it and reply as soon as possible.",
-  ].join("\n");
+  const text =
+    config.confirmationText?.(values) ??
+    [
+      greeting,
+      "",
+      `We received your message to ${config.siteName}.`,
+      "We will review it and reply as soon as possible.",
+    ].join("\n");
 
   return {
     to: values[config.customerEmailField] ?? "",
@@ -175,18 +204,28 @@ export async function verifyTurnstileToken({
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),
     });
-    const result = await response.json() as { success?: unknown; "error-codes"?: unknown };
+    const result = (await response.json()) as { success?: unknown; "error-codes"?: unknown };
     if (result.success === true) return { ok: true };
-    return { ok: false, error: "captcha_failed", turnstileCodes: turnstileCodes(result["error-codes"]) };
+    return {
+      ok: false,
+      error: "captcha_failed",
+      turnstileCodes: turnstileCodes(result["error-codes"]),
+    };
   } catch {
     return { ok: false, error: "captcha_failed", turnstileCodes: ["internal-error"] };
   }
 }
 
-function redirectWithStatus(path: string, status: "success" | "invalid" | "captcha" | "email"): Response {
+function redirectWithStatus(
+  path: string,
+  status: "success" | "invalid" | "captcha" | "email",
+): Response {
   const url = new URL(path, "https://local.invalid");
   url.searchParams.set("contact", status);
-  return new Response(null, { status: 303, headers: { location: `${url.pathname}${url.search}${url.hash}` } });
+  return new Response(null, {
+    status: 303,
+    headers: { location: `${url.pathname}${url.search}${url.hash}` },
+  });
 }
 
 function redirectTarget(config: ContactFormConfig, data: FormData): string {
@@ -196,7 +235,13 @@ function redirectTarget(config: ContactFormConfig, data: FormData): string {
 }
 
 function errorCode(error: unknown): string {
-  if (typeof error === "object" && error !== null && "code" in error && typeof error.code === "string") return error.code;
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    typeof error.code === "string"
+  )
+    return error.code;
   return "unknown";
 }
 
@@ -232,7 +277,10 @@ export function createCloudflareContactFormHandler(
     try {
       await env.EMAIL.send(buildContactConfirmationEmail(config, validation.values));
     } catch (error) {
-      options.logger?.warn("contact_confirmation_failed", { code: errorCode(error), site: config.siteName });
+      options.logger?.warn("contact_confirmation_failed", {
+        code: errorCode(error),
+        site: config.siteName,
+      });
     }
 
     return redirectWithStatus(target, "success");

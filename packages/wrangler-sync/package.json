@@ -2,22 +2,32 @@
   "name": "@ozby/wrangler-sync",
   "version": "0.3.0",
   "description": "Sync Pulumi stack outputs into Wrangler config binding IDs in-place",
-  "type": "module",
-  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ozby/wrangler-sync.git",
+    "directory": "packages/wrangler-sync"
+  },
   "bin": {
     "wrangler-sync": "dist/bin/wrangler-sync.js"
-  },
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    }
   },
   "files": [
     "dist",
     "README.md",
     "CHANGELOG.md"
   ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://npm.pkg.github.com",
+    "tag": "latest"
+  },
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",
@@ -26,15 +36,5 @@
   },
   "engines": {
     "node": ">=20"
-  },
-  "publishConfig": {
-    "registry": "https://npm.pkg.github.com",
-    "access": "public",
-    "tag": "latest"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/ozby/wrangler-sync.git",
-    "directory": "packages/wrangler-sync"
   }
 }

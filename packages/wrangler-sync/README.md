@@ -19,25 +19,24 @@ Add to `.npmrc`:
 ## TOML — `syncWranglerBindings`
 
 ```ts
-import { syncWranglerBindings } from '@ozby/wrangler-sync'
+import { syncWranglerBindings } from "@ozby/wrangler-sync";
 
-const workerWranglerTomlPath = '/workspace/example/apps/workers/wrangler.toml'
+const workerWranglerTomlPath = "/workspace/example/apps/workers/wrangler.toml";
 
 syncWranglerBindings({
-  stackName: 'dev',
+  stackName: "dev",
   wranglerTomlPath: workerWranglerTomlPath,
   mappings: [
-    { pulumiOutput: 'hyperdriveId',  header: '[[env.dev.hyperdrive]]',    key: 'id' },
-    { pulumiOutput: 'kvNamespaceId', header: '[[env.dev.kv_namespaces]]', key: 'id' },
-    { pulumiOutput: 'r2BucketName',  header: '[[env.dev.r2_buckets]]',    key: 'bucket_name' },
+    { pulumiOutput: "hyperdriveId", header: "[[env.dev.hyperdrive]]", key: "id" },
+    { pulumiOutput: "kvNamespaceId", header: "[[env.dev.kv_namespaces]]", key: "id" },
+    { pulumiOutput: "r2BucketName", header: "[[env.dev.r2_buckets]]", key: "bucket_name" },
   ],
-  verify: [
-    { pulumiOutput: 'deliveryQueueName', pattern: 'queue = "{value}"' },
-  ],
-})
+  verify: [{ pulumiOutput: "deliveryQueueName", pattern: 'queue = "{value}"' }],
+});
 ```
 
 Options:
+
 - `stackOutputs` — skip the real `pulumi` CLI and inject outputs directly
 - `dryRun` — return what would change without writing
 
@@ -46,19 +45,19 @@ Options:
 Token-aware patcher for `wrangler.jsonc`. Preserves comments and formatting.
 
 ```ts
-import { syncJsoncBindings } from '@ozby/wrangler-sync'
+import { syncJsoncBindings } from "@ozby/wrangler-sync";
 
-const workerWranglerJsoncPath = '/workspace/example/apps/workers/wrangler.jsonc'
+const workerWranglerJsoncPath = "/workspace/example/apps/workers/wrangler.jsonc";
 
 syncJsoncBindings({
   wranglerPath: workerWranglerJsoncPath,
-  env: 'preview',
+  env: "preview",
   patches: [
-    { bindingName: 'HYPERDRIVE', key: 'id',          value: 'abc123' },
-    { bindingName: 'KV',         key: 'id',          value: 'def456' },
-    { bindingName: 'BUCKET',     key: 'bucket_name', value: 'my-bucket' },
+    { bindingName: "HYPERDRIVE", key: "id", value: "abc123" },
+    { bindingName: "KV", key: "id", value: "def456" },
+    { bindingName: "BUCKET", key: "bucket_name", value: "my-bucket" },
   ],
-})
+});
 ```
 
 ## CLI

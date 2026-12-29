@@ -74,17 +74,13 @@ describe("wranglerEnvName", () => {
 
   it("throws for unsupported lane IDs", () => {
     expect(() => wranglerEnvName("preview")).toThrow('Unsupported lane ID "preview"');
-    expect(() => wranglerEnvName("preview_pr_abc")).toThrow(
-      'Unsupported lane ID "preview_pr_abc"',
-    );
+    expect(() => wranglerEnvName("preview_pr_abc")).toThrow('Unsupported lane ID "preview_pr_abc"');
   });
 });
 
 describe("renderEnvCustomDomainRoute", () => {
   it("renders an env-specific custom-domain route block", () => {
-    expect(
-      renderEnvCustomDomainRoute("preview-pr-42", "pr-42.edge-matte.ozby.dev"),
-    ).toBe(
+    expect(renderEnvCustomDomainRoute("preview-pr-42", "pr-42.edge-matte.ozby.dev")).toBe(
       [
         "[[env.preview-pr-42.routes]]",
         'pattern = "pr-42.edge-matte.ozby.dev"',
@@ -140,9 +136,7 @@ describe("upsertEnvCustomDomainRoute", () => {
     expect(result).toContain(
       'routes = [{ pattern = "dev.edge-matte.ozby.dev", custom_domain = true }]',
     );
-    expect(result).toContain(
-      'routes = [{ pattern = "app.example.com", custom_domain = true }]',
-    );
+    expect(result).toContain('routes = [{ pattern = "app.example.com", custom_domain = true }]');
     expect(result).not.toContain(
       'routes = [{ pattern = "old.dev.example.com", custom_domain = true }]',
     );
@@ -210,20 +204,15 @@ describe("patchEnvBinding", () => {
 binding = "BUCKET"
 bucket_name = "old-bucket"
 `;
-    const result = patchEnvBinding(
-      toml,
-      "[[env.dev.r2_buckets]]",
-      "bucket_name",
-      "new-bucket",
-    );
+    const result = patchEnvBinding(toml, "[[env.dev.r2_buckets]]", "bucket_name", "new-bucket");
     expect(result).toContain('bucket_name = "new-bucket"');
     expect(result).not.toContain("old-bucket");
   });
 
   it("throws when header is not found", () => {
-    expect(() =>
-      patchEnvBinding(SAMPLE_TOML, "[[env.prod.hyperdrive]]", "id", "x"),
-    ).toThrow("wrangler.toml missing [[env.prod.hyperdrive]]");
+    expect(() => patchEnvBinding(SAMPLE_TOML, "[[env.prod.hyperdrive]]", "id", "x")).toThrow(
+      "wrangler.toml missing [[env.prod.hyperdrive]]",
+    );
   });
 
   it("throws when key is not found in the block", () => {

@@ -44,11 +44,14 @@ function request(entries: Record<string, string>): Request {
 
 describe("contact form validation", () => {
   it("sanitizes valid values and normalizes customer email", () => {
-    const result = validateContactForm(baseConfig, form({
-      name: " Ada  Lovelace ",
-      email: "ADA@EXAMPLE.COM ",
-      message: " Hello\r\nworld ",
-    }));
+    const result = validateContactForm(
+      baseConfig,
+      form({
+        name: " Ada  Lovelace ",
+        email: "ADA@EXAMPLE.COM ",
+        message: " Hello\r\nworld ",
+      }),
+    );
 
     expect(result).toEqual({
       ok: true,
@@ -61,7 +64,10 @@ describe("contact form validation", () => {
   });
 
   it("rejects invalid required fields", () => {
-    const result = validateContactForm(baseConfig, form({ name: "Ada", email: "not-email", message: "" }));
+    const result = validateContactForm(
+      baseConfig,
+      form({ name: "Ada", email: "not-email", message: "" }),
+    );
 
     expect(result).toEqual({ ok: false, error: "invalid_fields", fields: ["email", "message"] });
   });
@@ -99,16 +105,34 @@ describe("Turnstile verification", () => {
   it("posts secret, token, and remote IP to Cloudflare Siteverify", async () => {
     const fetcher = vi.fn(async () => new Response(JSON.stringify({ success: true })));
 
-    await expect(verifyTurnstileToken({ secret: "secret", token: "token", remoteIp: "203.0.113.10", fetcher })).resolves.toEqual({ ok: true });
+    await expect(
+      verifyTurnstileToken({ secret: "secret", token: "token", remoteIp: "203.0.113.10", fetcher }),
+    ).resolves.toEqual({ ok: true });
 
-    expect(fetcher).toHaveBeenCalledWith("https://challenges.cloudflare.com/turnstile/v0/siteverify", expect.objectContaining({ method: "POST" }));
-    expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toEqual({ secret: "secret", response: "token", remoteip: "203.0.113.10" });
+    expect(fetcher).toHaveBeenCalledWith(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      expect.objectContaining({ method: "POST" }),
+    );
+    expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toEqual({
+      secret: "secret",
+      response: "token",
+      remoteip: "203.0.113.10",
+    });
   });
 
   it("maps Siteverify failures without exposing token details", async () => {
-    const fetcher = vi.fn(async () => new Response(JSON.stringify({ success: false, "error-codes": ["timeout-or-duplicate"] })));
+    const fetcher = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ success: false, "error-codes": ["timeout-or-duplicate"] })),
+    );
 
-    await expect(verifyTurnstileToken({ secret: "secret", token: "token", fetcher })).resolves.toEqual({ ok: false, error: "captcha_failed", turnstileCodes: ["timeout-or-duplicate"] });
+    await expect(
+      verifyTurnstileToken({ secret: "secret", token: "token", fetcher }),
+    ).resolves.toEqual({
+      ok: false,
+      error: "captcha_failed",
+      turnstileCodes: ["timeout-or-duplicate"],
+    });
   });
 });
 
@@ -119,10 +143,18 @@ describe("createCloudflareContactFormHandler", () => {
       fetcher: vi.fn(async () => new Response(JSON.stringify({ success: true }))),
     });
 
-    const response = await handler(request({ name: "Ada", email: "ada@example.com", message: "Hello", "cf-turnstile-response": "token" }), {
-      EMAIL: email,
-      CONTACT_TURNSTILE_SECRET_KEY: "secret",
-    });
+    const response = await handler(
+      request({
+        name: "Ada",
+        email: "ada@example.com",
+        message: "Hello",
+        "cf-turnstile-response": "token",
+      }),
+      {
+        EMAIL: email,
+        CONTACT_TURNSTILE_SECRET_KEY: "secret",
+      },
+    );
 
     expect(response.status).toBe(303);
     expect(response.headers.get("location")).toBe("/contact?contact=success");
@@ -132,13 +164,26 @@ describe("createCloudflareContactFormHandler", () => {
   it("does not send email when captcha verification fails", async () => {
     const email: CloudflareEmailBinding = { send: vi.fn() };
     const handler = createCloudflareContactFormHandler(baseConfig, {
-      fetcher: vi.fn(async () => new Response(JSON.stringify({ success: false, "error-codes": ["invalid-input-response"] }))),
+      fetcher: vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({ success: false, "error-codes": ["invalid-input-response"] }),
+          ),
+      ),
     });
 
-    const response = await handler(request({ name: "Ada", email: "ada@example.com", message: "Hello", "cf-turnstile-response": "bad" }), {
-      EMAIL: email,
-      CONTACT_TURNSTILE_SECRET_KEY: "secret",
-    });
+    const response = await handler(
+      request({
+        name: "Ada",
+        email: "ada@example.com",
+        message: "Hello",
+        "cf-turnstile-response": "bad",
+      }),
+      {
+        EMAIL: email,
+        CONTACT_TURNSTILE_SECRET_KEY: "secret",
+      },
+    );
 
     expect(response.headers.get("location")).toBe("/contact?contact=captcha");
     expect(email.send).not.toHaveBeenCalled();
@@ -148,7 +193,8 @@ describe("createCloudflareContactFormHandler", () => {
     const warn = vi.fn();
     const email: CloudflareEmailBinding = {
       send: vi.fn(async () => {
-        if ((email.send as ReturnType<typeof vi.fn>).mock.calls.length === 2) throw Object.assign(new Error("boom"), { code: "E_DELIVERY_FAILED" });
+        if ((email.send as ReturnType<typeof vi.fn>).mock.calls.length === 2)
+          throw Object.assign(new Error("boom"), { code: "E_DELIVERY_FAILED" });
         return { messageId: "internal" };
       }),
     };
@@ -157,13 +203,24 @@ describe("createCloudflareContactFormHandler", () => {
       logger: { warn },
     });
 
-    const response = await handler(request({ name: "Ada", email: "ada@example.com", message: "Hello", "cf-turnstile-response": "token" }), {
-      EMAIL: email,
-      CONTACT_TURNSTILE_SECRET_KEY: "secret",
-    });
+    const response = await handler(
+      request({
+        name: "Ada",
+        email: "ada@example.com",
+        message: "Hello",
+        "cf-turnstile-response": "token",
+      }),
+      {
+        EMAIL: email,
+        CONTACT_TURNSTILE_SECRET_KEY: "secret",
+      },
+    );
 
     expect(response.headers.get("location")).toBe("/contact?contact=success");
-    expect(warn).toHaveBeenCalledWith("contact_confirmation_failed", { code: "E_DELIVERY_FAILED", site: "Example Site" });
+    expect(warn).toHaveBeenCalledWith("contact_confirmation_failed", {
+      code: "E_DELIVERY_FAILED",
+      site: "Example Site",
+    });
     expect(JSON.stringify(warn.mock.calls)).not.toContain("ada@example.com");
   });
 });

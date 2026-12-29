@@ -36,7 +36,11 @@ describe("package boundaries", () => {
     const pkg = json("packages/cloudflare/package.json");
 
     expect(pkg).toMatchObject({ name: "@ozby/cloudflare" });
-    expect(Object.keys(pkg.exports as Record<string, unknown>)).toEqual([".", "./contact-form", "./deploy"]);
+    expect(Object.keys(pkg.exports as Record<string, unknown>)).toEqual([
+      ".",
+      "./contact-form",
+      "./deploy",
+    ]);
   });
 
   it("records the new Cloudflare helper release on @ozby/cloudflare", () => {

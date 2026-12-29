@@ -205,12 +205,7 @@ export function upsertEnvDurableObjectBinding(
   if (!durableObjectsProperty) {
     const propertyIndent = memberIndent(content, envBlock.start, envBlock.closeStart);
     const renderedDurableObjects = renderDurableObjectsProperty(propertyIndent, binding);
-    return insertIntoObject(
-      content,
-      envBlock.start,
-      envBlock.closeStart,
-      renderedDurableObjects,
-    );
+    return insertIntoObject(content, envBlock.start, envBlock.closeStart, renderedDurableObjects);
   }
 
   const durableObjectsValue = envBlock.spans[durableObjectsProperty.valueIdx]!;
@@ -218,10 +213,7 @@ export function upsertEnvDurableObjectBinding(
     throw new Error(`wrangler.jsonc: env.${env}.durable_objects is not an object`);
   }
 
-  const durableObjectsCloseIdx = matchingPair(
-    envBlock.spans,
-    durableObjectsProperty.valueIdx,
-  );
+  const durableObjectsCloseIdx = matchingPair(envBlock.spans, durableObjectsProperty.valueIdx);
   const bindingsProperty = findTopLevelProperty(
     content,
     envBlock.spans,
@@ -280,7 +272,12 @@ export function upsertEnvDurableObjectBinding(
       lineIndentAt(content, existingBindingEntry.start),
       renderedProps,
     );
-    return replaceRange(content, existingBindingEntry.start, existingBindingEntry.end, updatedEntry);
+    return replaceRange(
+      content,
+      existingBindingEntry.start,
+      existingBindingEntry.end,
+      updatedEntry,
+    );
   }
 
   const arrayIndent = memberIndent(
@@ -307,12 +304,7 @@ export function upsertEnvDurableObjectBinding(
  * `]`, `:`, `,`, and skips JSONC line comments entirely.
  */
 interface Span {
-  kind:
-    | "string"
-    | "brace_open"
-    | "brace_close"
-    | "bracket_open"
-    | "bracket_close";
+  kind: "string" | "brace_open" | "brace_close" | "bracket_open" | "bracket_close";
   start: number;
   end: number; // exclusive
 }
@@ -436,9 +428,7 @@ function findEnvBlock(content: string, env: string, filePath: string): EnvBlockL
   }
 
   // Step 2: Find the `{` that opens the env object (the brace_open after "env": {)
-  const envBraceIdx = spans.findIndex(
-    (s, i) => i > envSpanIdx && s.kind === "brace_open",
-  );
+  const envBraceIdx = spans.findIndex((s, i) => i > envSpanIdx && s.kind === "brace_open");
   if (envBraceIdx === -1) {
     throw new Error(`${filePath}: "env" has no opening brace`);
   }
@@ -557,7 +547,11 @@ function lineIndentAt(content: string, pos: number): string {
   return indentMatch?.[0] ?? "";
 }
 
-function memberIndent(content: string, containerStart: number, containerCloseStart: number): string {
+function memberIndent(
+  content: string,
+  containerStart: number,
+  containerCloseStart: number,
+): string {
   const containerIndent = lineIndentAt(content, containerStart);
   const body = content.slice(containerStart + 1, containerCloseStart);
   const lines = body.split("\n");
@@ -646,10 +640,7 @@ function upsertObjectPropertiesText(
 }
 
 function readStringProperty(objectText: string, key: string): string | null {
-  const propertyPattern = new RegExp(
-    `"${escapeRegExp(key)}"\\s*:\\s*"((?:\\\\.|[^"\\\\])*)"`,
-    "u",
-  );
+  const propertyPattern = new RegExp(`"${escapeRegExp(key)}"\\s*:\\s*"((?:\\\\.|[^"\\\\])*)"`, "u");
   const match = propertyPattern.exec(objectText);
   return match?.[1] ?? null;
 }
@@ -673,10 +664,7 @@ function renderRouteObject(indent: string, route: JsoncCustomDomainRoute): strin
   ].join("\n");
 }
 
-function renderDurableObjectsProperty(
-  indent: string,
-  binding: JsoncDurableObjectBinding,
-): string {
+function renderDurableObjectsProperty(indent: string, binding: JsoncDurableObjectBinding): string {
   const propertyIndent = `${indent}  `;
   return [
     `${indent}"durable_objects": {`,
@@ -770,9 +758,7 @@ function applyPatch(
       const valSpan = spans[valIdx]!;
       const oldValue = content.slice(valSpan.start + 1, valSpan.end - 1);
       const result =
-        content.slice(0, valSpan.start) +
-        JSON.stringify(patch.value) +
-        content.slice(valSpan.end);
+        content.slice(0, valSpan.start) + JSON.stringify(patch.value) + content.slice(valSpan.end);
       return { result, oldValue };
     }
 
