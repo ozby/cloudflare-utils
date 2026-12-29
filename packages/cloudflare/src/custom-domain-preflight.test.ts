@@ -190,7 +190,9 @@ describe("custom-domain CNAME preflight", () => {
   });
 
   it("throws on non-2xx HTTP status", async () => {
-    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(new Response("boom", { status: 403 }));
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response("boom", { status: 403 }));
 
     await expect(
       assertNoConflictingCustomDomainCname({

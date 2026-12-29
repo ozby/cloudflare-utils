@@ -94,7 +94,9 @@ function assertAbsolutePath(path: string, label: string): void {
   }
 }
 
-export function createCloudflareDeployAdapter(config: CloudflareDeployAdapterConfig): CloudflareDeployAdapter {
+export function createCloudflareDeployAdapter(
+  config: CloudflareDeployAdapterConfig,
+): CloudflareDeployAdapter {
   assertAbsolutePath(config.repoRoot, "repoRoot");
   assertAbsolutePath(config.productionScriptPath, "productionScriptPath");
   assertAbsolutePath(config.previewScriptPath, "previewScriptPath");
@@ -109,25 +111,28 @@ export function createCloudflareDeployAdapter(config: CloudflareDeployAdapterCon
           lane: request.lane,
           provider: "cloudflare",
           requiredCredentials: request.dryRun ? [] : ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ZONE_ID"],
-          steps: [{
-            kind: "command",
-            id: "preview-deploy",
-            label: request.mode === "destroy"
-              ? `Destroy ${request.lane} preview custom domain`
-              : request.dryRun
-                ? `Validate ${request.lane} preview deploy without publishing`
-                : `Deploy ${request.lane} preview custom domain`,
-            command,
-            args: [
-              config.previewScriptPath,
-              "--lane",
-              preview.lane,
-              ...(request.mode === "destroy" ? ["--destroy"] : []),
-              ...(request.dryRun ? ["--dry-run"] : []),
-            ],
-            cwd: config.repoRoot,
-            runtimeProfile: request.dryRun ? "none" : "secrets-only",
-          }],
+          steps: [
+            {
+              kind: "command",
+              id: "preview-deploy",
+              label:
+                request.mode === "destroy"
+                  ? `Destroy ${request.lane} preview custom domain`
+                  : request.dryRun
+                    ? `Validate ${request.lane} preview deploy without publishing`
+                    : `Deploy ${request.lane} preview custom domain`,
+              command,
+              args: [
+                config.previewScriptPath,
+                "--lane",
+                preview.lane,
+                ...(request.mode === "destroy" ? ["--destroy"] : []),
+                ...(request.dryRun ? ["--dry-run"] : []),
+              ],
+              cwd: config.repoRoot,
+              runtimeProfile: request.dryRun ? "none" : "secrets-only",
+            },
+          ],
         };
       }
       if (request.lane !== "prd") throw new Error(`Unsupported deploy lane: ${request.lane}`);
@@ -135,18 +140,27 @@ export function createCloudflareDeployAdapter(config: CloudflareDeployAdapterCon
         schemaVersion: 1,
         lane: request.lane,
         provider: "cloudflare",
-        requiredCredentials: request.dryRun ? [] : ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_ZONE_ID"],
+        requiredCredentials: request.dryRun
+          ? []
+          : ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_ZONE_ID"],
         releaseVersion: request.releaseVersion,
-        steps: [{
-          kind: "command",
-          id: "production-deploy",
-          label: request.dryRun ? "Validate production deploy without publishing" : "Deploy production Worker",
-          command,
-          args: [config.productionScriptPath, ...(request.dryRun ? ["--dry-run"] : [])],
-          cwd: config.repoRoot,
-          runtimeProfile: request.dryRun ? "none" : "prd",
-          env: request.releaseVersion != null ? { RELEASE_VERSION: request.releaseVersion } : undefined,
-        }],
+        steps: [
+          {
+            kind: "command",
+            id: "production-deploy",
+            label: request.dryRun
+              ? "Validate production deploy without publishing"
+              : "Deploy production Worker",
+            command,
+            args: [config.productionScriptPath, ...(request.dryRun ? ["--dry-run"] : [])],
+            cwd: config.repoRoot,
+            runtimeProfile: request.dryRun ? "none" : "prd",
+            env:
+              request.releaseVersion != null
+                ? { RELEASE_VERSION: request.releaseVersion }
+                : undefined,
+          },
+        ],
       };
     },
   };
@@ -166,11 +180,15 @@ export function createPreviewWranglerConfig({
     name: lane.workerName,
     main: baseConfig.main,
     compatibility_date: baseConfig.compatibility_date,
-    ...(baseConfig.compatibility_flags != null ? { compatibility_flags: baseConfig.compatibility_flags } : {}),
+    ...(baseConfig.compatibility_flags != null
+      ? { compatibility_flags: baseConfig.compatibility_flags }
+      : {}),
     ...(baseConfig.assets != null ? { assets: baseConfig.assets } : {}),
     ...(baseConfig.observability != null ? { observability: baseConfig.observability } : {}),
     ...(baseConfig.vars != null ? { vars: baseConfig.vars } : {}),
     routes: [{ pattern: lane.hostname, custom_domain: true }],
-    ...(emailFrom != null ? { send_email: [{ name: "EMAIL", allowed_sender_addresses: [emailFrom] }] } : {}),
+    ...(emailFrom != null
+      ? { send_email: [{ name: "EMAIL", allowed_sender_addresses: [emailFrom] }] }
+      : {}),
   };
 }
