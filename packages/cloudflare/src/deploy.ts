@@ -1,5 +1,12 @@
 import { isAbsolute } from "node:path";
 
+export {
+  assertNoConflictingCustomDomainCname,
+  buildCloudflareDnsRecordsUrl,
+  getConflictingCustomDomainCnameRecords,
+  type CloudflareDnsRecord,
+} from "./custom-domain-preflight.js";
+
 export type CloudflareDeployRequest = {
   readonly lane: string;
   readonly dryRun: boolean;
