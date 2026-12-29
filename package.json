@@ -2,10 +2,13 @@
   "name": "cloudflare",
   "private": true,
   "description": "Cloudflare packages for Wrangler config sync, Worker deploys, and Worker-native forms",
+  "type": "module",
   "workspaces": [
     "packages/*"
   ],
-  "type": "module",
+  "trustedDependencies": [
+    "esbuild"
+  ],
   "scripts": {
     "build": "bun run --filter './packages/*' build",
     "typecheck": "bun run --filter './packages/*' typecheck && bunx tsc --noEmit",
@@ -27,8 +30,5 @@
   "engines": {
     "node": ">=20"
   },
-  "packageManager": "bun@1.4.4",
-  "trustedDependencies": [
-    "esbuild"
-  ]
+  "packageManager": "bun@1.4.4"
 }

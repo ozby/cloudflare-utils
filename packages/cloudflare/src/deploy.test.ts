@@ -8,12 +8,7 @@ import {
 
 describe("Cloudflare deploy helpers", () => {
   it("resolves canonical preview lanes to dashed hostnames and worker names", () => {
-    expect(
-      resolveCloudflarePreviewLane(
-        { domain: "example.com", workerName: "example-worker" },
-        "preview_main",
-      ),
-    ).toEqual({
+    expect(resolveCloudflarePreviewLane({ domain: "example.com", workerName: "example-worker" }, "preview_main")).toEqual({
       lane: "preview-main",
       hostname: "preview-main.example.com",
       workerName: "example-worker-preview-main",
@@ -35,9 +30,7 @@ describe("Cloudflare deploy helpers", () => {
       "preview-main",
       "--dry-run",
     ]);
-    expect(
-      adapter.createPlan({ lane: "prd", dryRun: false, releaseVersion: "1.2.3" }),
-    ).toMatchObject({
+    expect(adapter.createPlan({ lane: "prd", dryRun: false, releaseVersion: "1.2.3" })).toMatchObject({
       provider: "cloudflare",
       requiredCredentials: ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_ZONE_ID"],
       releaseVersion: "1.2.3",
@@ -45,14 +38,12 @@ describe("Cloudflare deploy helpers", () => {
   });
 
   it("rejects relative deploy script paths", () => {
-    expect(() =>
-      createCloudflareDeployAdapter({
-        repoRoot: "/repo",
-        productionScriptPath: "infra/src/deploy/deploy-production.ts",
-        previewScriptPath: "/repo/infra/src/deploy/deploy-preview.ts",
-        app: { domain: "example.com", workerName: "example-worker" },
-      }),
-    ).toThrow("absolute");
+    expect(() => createCloudflareDeployAdapter({
+      repoRoot: "/repo",
+      productionScriptPath: "infra/src/deploy/deploy-production.ts",
+      previewScriptPath: "/repo/infra/src/deploy/deploy-preview.ts",
+      app: { domain: "example.com", workerName: "example-worker" },
+    })).toThrow("absolute");
   });
 
   it("generates preview wrangler config with sender-restricted email binding", () => {
@@ -63,12 +54,7 @@ describe("Cloudflare deploy helpers", () => {
         compatibility_date: "2026-06-18",
         assets: { directory: "../client/dist", binding: "ASSETS" },
       },
-      lane: {
-        lane: "preview-main",
-        hostname: "preview-main.example.com",
-        workerName: "example-worker-preview-main",
-        url: "https://preview-main.example.com",
-      },
+      lane: { lane: "preview-main", hostname: "preview-main.example.com", workerName: "example-worker-preview-main", url: "https://preview-main.example.com" },
       emailFrom: "info@example.com",
     });
 

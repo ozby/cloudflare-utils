@@ -2,7 +2,11 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { writeFileSync, readFileSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { buildPreviewCleanupPlan, derivePreviewHostname, syncWranglerBindings } from "./index.js";
+import {
+  buildPreviewCleanupPlan,
+  derivePreviewHostname,
+  syncWranglerBindings,
+} from "./index.js";
 
 const FIXTURE_TOML = `
 [env.dev]
@@ -51,7 +55,9 @@ describe("syncWranglerBindings", () => {
     const result = syncWranglerBindings({
       stackName: "dev",
       wranglerTomlPath: tomlPath,
-      mappings: [{ pulumiOutput: "hyperdriveId", header: "[[env.dev.hyperdrive]]", key: "id" }],
+      mappings: [
+        { pulumiOutput: "hyperdriveId", header: "[[env.dev.hyperdrive]]", key: "id" },
+      ],
       stackOutputs,
       dryRun: true,
     });
@@ -102,7 +108,9 @@ describe("syncWranglerBindings", () => {
     const result = syncWranglerBindings({
       stackName: "dev",
       wranglerTomlPath: tomlPath,
-      mappings: [{ pulumiOutput: "hyperdriveId", header: "[[env.dev.hyperdrive]]", key: "id" }],
+      mappings: [
+        { pulumiOutput: "hyperdriveId", header: "[[env.dev.hyperdrive]]", key: "id" },
+      ],
       stackOutputs,
     });
 
@@ -113,8 +121,12 @@ describe("syncWranglerBindings", () => {
     const result = syncWranglerBindings({
       stackName: "dev",
       wranglerTomlPath: tomlPath,
-      mappings: [{ pulumiOutput: "hyperdriveId", header: "[[env.dev.hyperdrive]]", key: "id" }],
-      verify: [{ pulumiOutput: "deliveryQueueName", pattern: 'queue = "{value}"' }],
+      mappings: [
+        { pulumiOutput: "hyperdriveId", header: "[[env.dev.hyperdrive]]", key: "id" },
+      ],
+      verify: [
+        { pulumiOutput: "deliveryQueueName", pattern: 'queue = "{value}"' },
+      ],
       stackOutputs,
     });
 
@@ -146,7 +158,9 @@ describe("syncWranglerBindings", () => {
       syncWranglerBindings({
         stackName: "dev",
         wranglerTomlPath: tomlPath,
-        mappings: [{ pulumiOutput: "doesNotExist", header: "[[env.dev.hyperdrive]]", key: "id" }],
+        mappings: [
+          { pulumiOutput: "doesNotExist", header: "[[env.dev.hyperdrive]]", key: "id" },
+        ],
         stackOutputs,
       }),
     ).toThrow('Pulumi output "doesNotExist" not found');
@@ -156,8 +170,12 @@ describe("syncWranglerBindings", () => {
 describe("derivePreviewHostname", () => {
   it("derives hostnames from internal lane IDs using dash-safe env names", () => {
     expect(derivePreviewHostname("dev", "example.com")).toBe("dev.example.com");
-    expect(derivePreviewHostname("preview_main", "example.com")).toBe("preview-main.example.com");
-    expect(derivePreviewHostname("preview_pr_42", "example.com")).toBe("preview-pr-42.example.com");
+    expect(derivePreviewHostname("preview_main", "example.com")).toBe(
+      "preview-main.example.com",
+    );
+    expect(derivePreviewHostname("preview_pr_42", "example.com")).toBe(
+      "preview-pr-42.example.com",
+    );
   });
 });
 

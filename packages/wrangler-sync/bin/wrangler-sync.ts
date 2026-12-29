@@ -30,11 +30,10 @@ if (stackIdx === -1 || !args[stackIdx + 1]) {
 }
 
 const stackName = args[stackIdx + 1]!;
-const wranglerTomlPath =
-  wranglerIdx !== -1 && args[wranglerIdx + 1] ? args[wranglerIdx + 1]! : "wrangler.toml";
+const wranglerTomlPath = wranglerIdx !== -1 && args[wranglerIdx + 1]
+  ? args[wranglerIdx + 1]!
+  : "wrangler.toml";
 
-console.error(
-  "Note: CLI mode requires --mappings config. Use the programmatic API for full control.",
-);
+console.error("Note: CLI mode requires --mappings config. Use the programmatic API for full control.");
 console.error(`Stack: ${stackName}, Wrangler: ${wranglerTomlPath}, DryRun: ${dryRun}`);
 process.exit(0);

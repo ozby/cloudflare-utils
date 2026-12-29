@@ -37,7 +37,11 @@ export function wranglerEnvName(laneId: string): string {
  * Render a Wrangler TOML custom-domain route block for a specific env.
  */
 export function renderEnvCustomDomainRoute(envName: string, pattern: string): string {
-  return [`[[env.${envName}.routes]]`, `pattern = "${pattern}"`, "custom_domain = true"].join("\n");
+  return [
+    `[[env.${envName}.routes]]`,
+    `pattern = "${pattern}"`,
+    "custom_domain = true",
+  ].join("\n");
 }
 
 export interface TomlDurableObjectBinding {
@@ -110,11 +114,16 @@ export function upsertEnvDurableObjectBinding(
  * If no route exists yet for the env, inserts an `[[env.<name>.routes]]` block
  * immediately before the next header after `[env.<name>]`.
  */
-export function upsertEnvCustomDomainRoute(toml: string, envName: string, pattern: string): string {
+export function upsertEnvCustomDomainRoute(
+  toml: string,
+  envName: string,
+  pattern: string,
+): string {
   const envHeader = `[env.${envName}]`;
   const envBlock = findBlock(toml, envHeader);
 
-  const inlineRoutesRe = /(^|\n)(\s*routes\s*=\s*\[\s*\{[^\n]*?\bpattern\s*=\s*)"[^"]*"/m;
+  const inlineRoutesRe =
+    /(^|\n)(\s*routes\s*=\s*\[\s*\{[^\n]*?\bpattern\s*=\s*)"[^"]*"/m;
   if (inlineRoutesRe.test(envBlock.body)) {
     const patchedBlock = envBlock.body.replace(inlineRoutesRe, `$1$2"${pattern}"`);
     return toml.slice(0, envBlock.start) + patchedBlock + toml.slice(envBlock.end);
@@ -135,7 +144,12 @@ export function upsertEnvCustomDomainRoute(toml: string, envName: string, patter
  *
  * Throws if `header` is not found, or if `key` is not present in the block.
  */
-export function patchEnvBinding(toml: string, header: string, key: string, value: string): string {
+export function patchEnvBinding(
+  toml: string,
+  header: string,
+  key: string,
+  value: string,
+): string {
   const block = findBlock(toml, header);
 
   const keyRe = new RegExp(`(^|\\n)(\\s*${key}\\s*=\\s*)"[^"]*"`, "m");
@@ -147,7 +161,10 @@ export function patchEnvBinding(toml: string, header: string, key: string, value
   return toml.slice(0, block.start) + patchedBlock + toml.slice(block.end);
 }
 
-function findBlock(toml: string, header: string): { start: number; end: number; body: string } {
+function findBlock(
+  toml: string,
+  header: string,
+): { start: number; end: number; body: string } {
   // Full-path TOML headers like `[[env.dev.hyperdrive]]` are unambiguous in
   // the file, so we search globally rather than scoping to a parent section
   // (sibling sub-tables like `[env.dev.vars]` close the parent, making

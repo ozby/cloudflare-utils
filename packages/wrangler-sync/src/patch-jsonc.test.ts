@@ -129,7 +129,11 @@ function writeTmpJsonc(fixture: string): string {
   return filePath;
 }
 
-function sectionFrom(content: string, startMarker: string, endMarker?: string): string {
+function sectionFrom(
+  content: string,
+  startMarker: string,
+  endMarker?: string,
+): string {
   const start = content.indexOf(startMarker);
   expect(start).toBeGreaterThanOrEqual(0);
 
@@ -168,7 +172,9 @@ describe("syncJsoncBindings", () => {
     syncJsoncBindings({
       wranglerPath,
       env: "production",
-      patches: [{ bindingName: "GIT_STORAGE", key: "bucket_name", value: "real-bucket-prod" }],
+      patches: [
+        { bindingName: "GIT_STORAGE", key: "bucket_name", value: "real-bucket-prod" },
+      ],
     });
 
     const written = readFileSync(wranglerPath, "utf-8");
@@ -220,7 +226,9 @@ describe("syncJsoncBindings", () => {
     const result = syncJsoncBindings({
       wranglerPath,
       env: "preview",
-      patches: [{ bindingName: "HYPERDRIVE", key: "id", value: "placeholder-hd-preview" }],
+      patches: [
+        { bindingName: "HYPERDRIVE", key: "id", value: "placeholder-hd-preview" },
+      ],
     });
 
     expect(result.changed).toBe(false);
@@ -232,7 +240,9 @@ describe("syncJsoncBindings", () => {
     syncJsoncBindings({
       wranglerPath,
       env: "preview",
-      patches: [{ bindingName: "WORKER_METADATA", key: "id", value: "real-kv-id-preview" }],
+      patches: [
+        { bindingName: "WORKER_METADATA", key: "id", value: "real-kv-id-preview" },
+      ],
     });
 
     const written = readFileSync(wranglerPath, "utf-8");
@@ -335,11 +345,15 @@ describe("env-specific JSONC preview helpers", () => {
   });
 
   it("renders a Durable Object binding inside a dash-safe env block when durable_objects is missing", () => {
-    const rendered = upsertEnvDurableObjectBinding(PREVIEW_CONTRACT_FIXTURE, "preview-pr-123", {
-      name: "PREVIEW_COORDINATOR",
-      className: "PreviewCoordinator",
-      scriptName: "edge-matte-preview-pr-123",
-    });
+    const rendered = upsertEnvDurableObjectBinding(
+      PREVIEW_CONTRACT_FIXTURE,
+      "preview-pr-123",
+      {
+        name: "PREVIEW_COORDINATOR",
+        className: "PreviewCoordinator",
+        scriptName: "edge-matte-preview-pr-123",
+      },
+    );
 
     const previewPrSection = sectionFrom(rendered, '"preview-pr-123"', '"preview-main"');
     expect(previewPrSection).toContain('"durable_objects": {');
@@ -350,11 +364,15 @@ describe("env-specific JSONC preview helpers", () => {
   });
 
   it("patches an env-specific Durable Object binding inside existing bindings", () => {
-    const rendered = upsertEnvDurableObjectBinding(PREVIEW_CONTRACT_FIXTURE, "preview-main", {
-      name: "PREVIEW_COORDINATOR",
-      className: "PreviewCoordinator",
-      scriptName: "edge-matte-preview-main",
-    });
+    const rendered = upsertEnvDurableObjectBinding(
+      PREVIEW_CONTRACT_FIXTURE,
+      "preview-main",
+      {
+        name: "PREVIEW_COORDINATOR",
+        className: "PreviewCoordinator",
+        scriptName: "edge-matte-preview-main",
+      },
+    );
 
     const previewMainSection = sectionFrom(rendered, '"preview-main"', '"production"');
     expect(previewMainSection).toContain('"name": "PREVIEW_COORDINATOR"');
